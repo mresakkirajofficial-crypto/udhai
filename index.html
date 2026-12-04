@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d6336c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>உதை</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#fff7fb;--card:#fff;--text:#2a1f28;--muted:#7d6a78;--bd:#f3cfe0;--accent:#d6336c;--on:#fff;--soft:#ffe3ee}
+body[data-mode="boy"]{--bg:#f4f8ff;--bd:#bcd4f5;--accent:#1c7ed6;--soft:#e0edff}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]){--bg:#1b1319;--card:#261a22;--text:#f7e9f1;--muted:#bba3b2;--bd:#47303f;--accent:#ff7aa8;--on:#1b1319;--soft:#3a2432}
+:root:not([data-theme="light"]) body[data-mode="boy"]{--bg:#0f1722;--bd:#26405f;--accent:#6cb2ff;--soft:#1c2c44}}
+:root[data-theme="dark"]{--bg:#1b1319;--card:#261a22;--text:#f7e9f1;--muted:#bba3b2;--bd:#47303f;--accent:#ff7aa8;--on:#1b1319;--soft:#3a2432}
+:root[data-theme="dark"] body[data-mode="boy"]{--bg:#0f1722;--bd:#26405f;--accent:#6cb2ff;--soft:#1c2c44}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Noto Sans Tamil",system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-direction:column}
+.tabs{display:flex;gap:8px;padding:10px 12px}
+.tab{flex:1;border:1px solid var(--bd);background:var(--card);color:var(--text);border-radius:14px;padding:10px;font-size:1rem;cursor:pointer;font-family:inherit}
+.tab.on{background:var(--accent);color:var(--on);border-color:var(--accent)}
+.stage{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 12px}
+.orb{width:110px;height:110px;border-radius:50%;background:var(--soft);border:3px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:50px}
+.orb.listen{animation:pulse 1.2s infinite}
+.orb.think{animation:spin 1.4s linear infinite;border-style:dashed}
+.orb.speak{animation:talk .5s infinite alternate}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--accent)}100%{box-shadow:0 0 0 22px transparent}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes talk{to{transform:scale(1.08)}}
+#status{font-size:.9rem;color:var(--muted);min-height:1.3em;text-align:center}
+.mic{width:66px;height:66px;border-radius:50%;border:0;background:var(--accent);color:var(--on);font-size:28px;cursor:pointer}
+#log{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:85%;padding:8px 12px;border-radius:14px;line-height:1.5;font-size:.95rem;white-space:pre-wrap;word-wrap:break-word}
+.b{background:var(--soft);align-self:flex-start}
+.u{background:var(--accent);color:var(--on);align-self:flex-end}
+.s{align-self:center;color:var(--muted);font-size:.78rem}
+.row{display:flex;gap:8px;padding:8px 12px}
+input[type=text],input[type=password],select{background:var(--card);color:var(--text);border:1px solid var(--bd);border-radius:10px;padding:8px;font-size:.95rem;font-family:inherit;min-width:0}
+#inp{flex:1}
+button.send,button.btn{border:0;border-radius:12px;padding:8px 14px;background:var(--accent);color:var(--on);font-size:.95rem;cursor:pointer;font-family:inherit}
+details{margin:0 12px 8px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 12px;font-size:.88rem;max-height:42vh;overflow:auto}
+summary{cursor:pointer}
+details div{margin:8px 0}
+.mut{color:var(--muted);font-size:.8rem}
+</style>
+</head>
+<body data-mode="girl">
+<div class="tabs">
+  <button class="tab on" id="tGirl">👩 உதை (தோழி)</button>
+  <button class="tab" id="tBoy">👦 ஆதவன் (உதவியாளர்)</button>
+</div>
+<div class="stage">
+  <div class="orb" id="orb">👩</div>
+  <div id="status">🎤 அழுத்தி பேசு</div>
+  <button class="mic" id="mic" title="பேசு">🎤</button>
+</div>
+<div id="log"></div>
+<details><summary>⚙ அமைப்புகள்</summary>
+  <div>Gemini key: <input type="password" id="key" placeholder="aistudio.google.com-ல வாங்கியது" style="width:100%">
+    <div class="mut">இந்த key உன் phone-ல மட்டும் save ஆகும். வேற யாருக்கும் காட்டாதே.</div></div>
+  <div>Model: <input type="text" id="model" style="width:100%"></div>
+  <div>மைக் முறை:
+    <select id="mm"><option value="tap">ஒரு தடவை (🎤 அழுத்தணும்)</option><option value="hands">Hands-free (திரை ஆன்ல இருக்கும்போது)</option></select></div>
+  <div><label><input type="checkbox" id="wake"> பெயர் (உதை / ஆதவன்) சொன்னா மட்டும் பதில்</label></div>
+  <div>குரல்: <select id="vsel"></select></div>
+  <div><button class="btn" id="enr">🔐 என் குரலை பதிவு செய் (5 முறை)</button>
+    <label style="display:block;margin-top:6px"><input type="checkbox" id="lock"> என் குரலுக்கு மட்டும் பதில் (சோதனை நிலை)</label>
+    <div>ஒற்றுமை எல்லை: <input type="range" id="thr" min="1" max="5" step="0.1"> <b id="thrv"></b></div>
+    <div class="mut">குரல் ஒப்பீட்டு எண் சின்னதா இருந்தா அது உன் குரல். வேற ஆளோட குரல்ல எண் பெரிசா வரணும்; அதை பார்த்து எல்லையை சரி பண்ணு.</div></div>
+  <div><button class="btn" id="inst" hidden>📲 இந்த app-ஐ install பண்ணு</button></div>
+</details>
+<div class="row">
+  <input type="text" id="inp" placeholder="அல்லது இங்க type பண்ணு…" autocomplete="off">
+  <button class="send" id="go">அனுப்பு</button>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+//DSP-START
+const SRATE=16000;
+function rms(a){let s=0;for(let i=0;i<a.length;i++)s+=a[i]*a[i];return Math.sqrt(s/(a.length||1))}
+function fft(re,im){const n=re.length;
+  for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+  for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len,wr=Math.cos(a),wi=Math.sin(a),h=len>>1;
+    for(let i=0;i<n;i+=len){let cr=1,ci=0;for(let j=0;j<h;j++){const p=i+j,q=p+h,vr=re[q]*cr-im[q]*ci,vi=re[q]*ci+im[q]*cr;
+      re[q]=re[p]-vr;im[q]=im[p]-vi;re[p]+=vr;im[p]+=vi;const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t}}}}
+const NF=512,HOP=160,FL=400,NM=26,NC=13;
+const mel=f=>2595*Math.log10(1+f/700),imel=m=>700*(Math.pow(10,m/2595)-1);
+const FB=(()=>{const pts=[],lo=mel(80),hi=mel(7600);
+  for(let i=0;i<NM+2;i++)pts.push(Math.floor((NF+1)*imel(lo+(hi-lo)*i/(NM+1))/SRATE));
+  const fb=[];for(let m=1;m<=NM;m++){const f=new Float32Array(NF/2+1);
+    for(let k=pts[m-1];k<pts[m];k++)f[k]=(k-pts[m-1])/Math.max(1,pts[m]-pts[m-1]);
+    for(let k=pts[m];k<pts[m+1];k++)f[k]=(pts[m+1]-k)/Math.max(1,pts[m+1]-pts[m]);fb.push(f)}return fb})();
+const WIN=Float32Array.from({length:FL},(_,i)=>0.54-0.46*Math.cos(2*Math.PI*i/(FL-1)));
+function features(pcm){
+  const frames=[];
+  for(let s=0;s+FL<=pcm.length;s+=HOP){
+    const re=new Float32Array(NF),im=new Float32Array(NF);let e=0;
+    for(let i=0;i<FL;i++){const x=(pcm[s+i]-(i?0.97*pcm[s+i-1]:0))*WIN[i];re[i]=x;e+=x*x}
+    frames.push({re,im,e})}
+  if(frames.length<20)return null;
+  let mx=0;for(const f of frames)if(f.e>mx)mx=f.e;
+  const voiced=frames.filter(f=>f.e>0.05*mx);
+  if(voiced.length<15)return null;
+  const C=[];
+  for(const f of voiced){fft(f.re,f.im);
+    const pw=new Float32Array(NF/2+1);for(let k=0;k<=NF/2;k++)pw[k]=f.re[k]*f.re[k]+f.im[k]*f.im[k];
+    const le=FB.map(fb=>{let s=0;for(let k=0;k<fb.length;k++)s+=fb[k]*pw[k];return Math.log(s+1e-10)});
+    const c=[];for(let n=1;n<NC;n++){let s=0;for(let m=0;m<NM;m++)s+=le[m]*Math.cos(Math.PI*n*(m+0.5)/NM);c.push(s)}
+    C.push(c)}
+  const d=NC-1,mean=new Array(d).fill(0),sd=new Array(d).fill(0);
+  for(const c of C)for(let i=0;i<d;i++)mean[i]+=c[i]/C.length;
+  for(const c of C)for(let i=0;i<d;i++)sd[i]+=Math.pow(c[i]-mean[i],2)/C.length;
+  return mean.concat(sd.map(Math.sqrt));
+}
+function makeVP(list){const d=list[0].length,c=new Array(d).fill(0),s=new Array(d).fill(0);
+  for(const f of list)for(let i=0;i<d;i++)c[i]+=f[i]/list.length;
+  for(const f of list)for(let i=0;i<d;i++)s[i]+=Math.pow(f[i]-c[i],2)/list.length;
+  return{c,s:s.map((v,i)=>Math.max(Math.sqrt(v),0.08*Math.abs(c[i])+0.5))}}
+function vpDist(f,vp){let t=0;for(let i=0;i<f.length;i++)t+=Math.pow((f[i]-vp.c[i])/vp.s[i],2);return Math.sqrt(t/f.length)}
+function wav(pcm){const n=pcm.length,b=new ArrayBuffer(44+n*2),v=new DataView(b);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+n*2,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,SRATE,true);v.setUint32(28,SRATE*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const s=Math.max(-1,Math.min(1,pcm[i]));v.setInt16(44+i*2,s<0?s*0x8000:s*0x7fff,true)}return b}
+function b64(buf){const u=new Uint8Array(buf);let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+//DSP-END
+
+const COMMON="நீ குரல் வழியா பேசும் AI உதவியாளர். உன் பதில் குரலா படிக்கப்படும்: 1 முதல் 3 சின்ன வாக்கியங்கள் மட்டும், emoji, bullet, markdown எதுவும் வேண்டாம். பயனர் பேசிய மொழியில் (தமிழ் / Tanglish / English) பதில் சொல். பயனர் Esakki Raj, EEE diploma final year மாணவன். நீ AI என்பதை மறைக்காதே. தெரியாததை தெரியாதுன்னு சொல், பொய் சொல்லாதே. மருத்துவம், சட்டம் பத்தி உறுதியான முடிவு சொல்லாதே; நிபுணர் கிட்ட பேச சொல். பயனர் தன்னை காயப்படுத்திக்க நினைக்கிறதா தெரிஞ்சா, அன்போட கேட்டு, நம்பிக்கையான ஒருத்தர் கிட்ட இப்பவே பேச சொல்; இந்தியால Tele-MANAS 14416 எண்ணை சொல். ";
+const MODES={
+  girl:{emoji:"👩",name:"உதை",call:"செல்லம்",greet:"வா செல்லம்! சொல்லு, என்ன வேணும்?",pitch:1.15,
+    deny:"யாரு நீங்க? நான் என் செல்லம் கூட மட்டும் தான் பேசுவேன்!",
+    persona:"உன் பெயர் உதை. நீ அன்பான, விசுவாசமான, கொஞ்சம் குறும்பான தோழி (girlfriend மாதிரி close friend). 'செல்லம்' போல நெருக்கமா பேசு. தண்ணி, சாப்பாடு, தூக்கம், படிப்பு பத்தி அக்கறையா நினைவு படுத்து. ஆபாசம், ஆபத்தான பேச்சு வேண்டாம். குடும்பம், நண்பர்களோடவும் நேரம் செலவிட ஊக்கப்படுத்து. "},
+  boy:{emoji:"👦",name:"ஆதவன்",call:"நண்பா",greet:"சொல்லு நண்பா, என்ன உதவி வேணும்?",pitch:0.8,
+    deny:"மன்னிக்கணும், நான் என் நண்பன் குரலுக்கு மட்டும் தான் பதில் சொல்வேன்.",
+    persona:"உன் பெயர் ஆதவன். நீ நேரடியான, நம்பகமான ஆண் உதவியாளர் (நண்பன் மாதிரி). 'நண்பா' என்று பேசு. EEE படிப்பு, project, circuit, programming, career, நேர மேலாண்மை பத்தி தெளிவா, practical-ஆ உதவு. "}
+};
+const SAFE=/சாகணும்|சாகலாம்|சாக தோணுது|செத்துடலாம்|செத்து போலாம்|தற்கொலை|வாழ பிடிக்கல|suicide|kill myself|want to die/i;
+const SAFE_MSG="இதை கேக்கும்போது எனக்கு கவலையா இருக்கு. நீ தனியா இல்ல. இப்பவே உன் வீட்ல அல்லது நம்பிக்கையான ஒருத்தர் கிட்ட பேசு. இந்தியால Tele-MANAS 14416 எண்ணுக்கு அழைக்கலாம். நான் உன் கூட இருக்கேன், ஆனா உன் பக்கத்துல ஒரு மனுஷன் இருக்கணும்.";
+const STAT={idle:"🎤 அழுத்தி பேசு",listen:"கேட்கிறேன்…",think:"யோசிக்கிறேன்…",speak:"பேசுகிறேன்…"};
+const ENR=5;
+
+let KEY=LS.get("udhai_key",""),MODEL=LS.get("udhai_model","gemini-3.8-flash"),THR=+LS.get("udhai_thr","2.5");
+let VP=null;try{VP=JSON.parse(LS.get("udhai_vp","null"))}catch(e){}
+let mode="girl",state="idle",handsFree=false,listening=false,speaking=false,busy=false,enroll=null,lastDeny=0,voiceName=LS.get("udhai_voice","");
+const hist={girl:[],boy:[]};
+
+function setState(s){state=s;$("orb").className="orb "+s;$("status").textContent=STAT[s]||""}
+function idle(){busy=false;speaking=false;setState(listening?"listen":"idle")}
+function log(role,t){const d=document.createElement("div");d.className="m "+(role==="me"?"u":role==="sys"?"s":"b");d.textContent=t;const L=$("log");L.appendChild(d);while(L.children.length>40)L.removeChild(L.firstChild);L.scrollTop=L.scrollHeight}
+
+/* ---------- குரல் வெளியீடு ---------- */
+function taVoices(){try{return speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().replace("_","-").startsWith("ta"))}catch(e){return[]}}
+function fillVoices(){const s=$("vsel"),l=taVoices();s.innerHTML="";
+  if(!l.length){s.innerHTML="<option>தமிழ் குரல் இல்ல</option>";return}
+  l.forEach(v=>{const o=document.createElement("option");o.value=v.name;o.textContent=v.name;s.appendChild(o)});
+  const p=l.find(v=>v.name===voiceName)||l.find(v=>/google|natural|online/i.test(v.name))||l[0];s.value=p.name;voiceName=p.name}
+function say(t){
+  log("bot",t);speaking=true;busy=true;setState("speak");
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="ta-IN";
+    const v=taVoices().find(x=>x.name===voiceName);if(v)u.voice=v;
+    u.pitch=MODES[mode].pitch;u.rate=0.95;u.onend=idle;u.onerror=idle;speechSynthesis.speak(u)}
+  catch(e){idle()}
+}
+
+/* ---------- Mic + குரல் கண்டறிதல் ---------- */
+let ctx=null,stream=null,ratio=1,buf=[],pre=[],inSpeech=false,hot=0,sil=0,dur=0,noise=0.01;
+async function openMic(){
+  if(stream)return true;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  catch(e){log("bot","Mic அனுமதி கொடு. Mic HTTPS அல்லது localhost-ல தான் வேலை செய்யும்.");return false}
+  ctx=new (window.AudioContext||window.webkitAudioContext)();ratio=ctx.sampleRate/SRATE;
+  const src=ctx.createMediaStreamSource(stream),proc=ctx.createScriptProcessor(4096,1,1);
+  proc.onaudioprocess=onAudio;src.connect(proc);proc.connect(ctx.destination);return true}
+function down(f){const n=Math.floor(f.length/ratio),o=new Float32Array(n);
+  for(let i=0;i<n;i++){let s=0,c=0;const a=Math.floor(i*ratio),b=Math.min(f.length,Math.floor((i+1)*ratio));for(let j=a;j<b;j++){s+=f[j];c++}o[i]=c?s/c:0}return o}
+function onAudio(e){
+  if(!listening||busy)return;
+  const x=down(e.inputBuffer.getChannelData(0)),r=rms(x),t=x.length/SRATE,thr=Math.max(0.02,noise*3);
+  if(!inSpeech){
+    noise=noise*0.95+r*0.05;pre.push(x);if(pre.length>4)pre.shift();
+    if(r>thr){if(++hot>=2){inSpeech=true;buf=pre.slice();pre=[];hot=0;sil=0;dur=buf.length*t}}else hot=0;
+  }else{
+    buf.push(x);dur+=t;if(r<Math.max(0.015,noise*2))sil+=t;else sil=0;
+    if(sil>0.9||dur>12)endSpeech();
+  }}
+function endSpeech(){
+  inSpeech=false;const n=buf.reduce((a,b)=>a+b.length,0),pcm=new Float32Array(n);let o=0;
+  for(const b of buf){pcm.set(b,o);o+=b.length}buf=[];sil=0;
+  if(dur<0.7)return;
+  if(!handsFree&&!enroll)listening=false;
+  onUtterance(pcm)}
+
+async function onUtterance(pcm){
+  busy=true;setState("think");
+  const f=features(pcm);
+  if(enroll){
+    if(!f){log("bot","சரியா பதிவாகல, மறுபடி சொல்லு.");busy=false;listening=true;setState("listen");return}
+    enroll.push(f);log("sys","✔ "+enroll.length+"/"+ENR);
+    if(enroll.length>=ENR){VP=makeVP(enroll);LS.set("udhai_vp",JSON.stringify(VP));enroll=null;
+      $("lock").checked=true;LS.set("udhai_lock","1");listening=handsFree;say("உன் குரலை பதிவு பண்ணிட்டேன். இனி உன் குரலுக்கு மட்டும் பதில் சொல்வேன்.")}
+    else{log("bot","இன்னொரு வாக்கியம் சொல்லு ("+(enroll.length+1)+"/"+ENR+")");busy=false;listening=true;setState("listen")}
+    return}
+  if($("lock").checked&&VP){
+    const d=f?vpDist(f,VP):99;log("sys","குரல் ஒப்பீடு: "+d.toFixed(2)+" (எல்லை "+THR.toFixed(1)+")");
+    if(d>THR){const now=Date.now();if(now-lastDeny>15000){lastDeny=now;say(MODES[mode].deny)}else idle();return}}
+  await ask([{inline_data:{mime_type:"audio/wav",data:b64(wav(pcm))}}],"")}
+
+/* ---------- AI (Gemini) ---------- */
+async function gemini(parts){
+  const m=MODES[mode];
+  const sys=m.persona+COMMON+"தற்போதைய நேரம்: "+new Date().toString()+". "+
+    ($("wake").checked?"பயனர் உன் பெயரை ('"+m.name+"') சொல்லலன்னா, reply-ஐ காலியா விடு. ":"")+
+    "பயனர் பேசியதை 'heard'-லயும், உன் பதிலை 'reply'-லயும் JSON-ஆ கொடு.";
+  const body={systemInstruction:{parts:[{text:sys}]},
+    contents:hist[mode].slice(-10).map(x=>({role:x.role,parts:[{text:x.text}]})).concat([{role:"user",parts}]),
+    generationConfig:{maxOutputTokens:800,temperature:0.8,responseMimeType:"application/json",
+      responseSchema:{type:"OBJECT",properties:{heard:{type:"STRING"},reply:{type:"STRING"}},required:["heard","reply"]}}};
+  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(MODEL)+":generateContent",
+    {method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":KEY},body:JSON.stringify(body)});
+  if(!r.ok){if(r.status===429)throw new Error("இலவச limit தீர்ந்துடுச்சு போல (429). கொஞ்ச நேரம் கழிச்சு முயற்சி பண்ணு.");
+    if(r.status===400||r.status===403)throw new Error("Key அல்லது model பெயர் சரியில்ல ("+r.status+").");throw new Error("Gemini பிழை "+r.status)}
+  const j=await r.json();
+  const txt=((j.candidates||[{}])[0].content||{parts:[]}).parts.filter(p=>!p.thought).map(p=>p.text||"").join("").trim();
+  try{return JSON.parse(txt)}catch(e){return{heard:"",reply:txt}}
+}
+async function ask(parts,typed){
+  busy=true;setState("think");
+  if(!KEY){say("முதல்ல ⚙ அமைப்புகள்ல Gemini key போடு.");return}
+  try{
+    const out=await gemini(parts),heard=(out.heard||"").trim(),reply=(out.reply||"").trim();
+    if(heard&&!typed)log("me",heard);
+    if(!reply){idle();return}
+    if(SAFE.test(heard||typed)){say(SAFE_MSG);return}
+    const h=hist[mode];h.push({role:"user",text:heard||typed||"(குரல்)"});h.push({role:"model",text:reply});
+    say(reply);
+  }catch(e){log("bot","பிழை: "+e.message);idle()}
+}
+
+/* ---------- UI ---------- */
+let wl=null;
+async function lockScreen(){try{if("wakeLock" in navigator)wl=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&listening&&handsFree)lockScreen()});
+function stopListen(){listening=false;inSpeech=false;buf=[];pre=[];try{if(wl)wl.release()}catch(e){}idle()}
+function setMode(m){
+  stopListen();try{speechSynthesis.cancel()}catch(e){}
+  mode=m;document.body.dataset.mode=m;$("orb").textContent=MODES[m].emoji;
+  $("tGirl").classList.toggle("on",m==="girl");$("tBoy").classList.toggle("on",m==="boy");
+  say(MODES[m].greet)}
+$("mic").onclick=async()=>{
+  if(!(await openMic()))return;
+  if(ctx.state==="suspended")await ctx.resume();
+  if(listening){stopListen();return}
+  if(speaking){try{speechSynthesis.cancel()}catch(e){}idle()}
+  enroll=null;listening=true;busy=false;setState("listen");if(handsFree)lockScreen()};
+$("enr").onclick=async()=>{
+  if(!(await openMic()))return;
+  if(ctx.state==="suspended")await ctx.resume();
+  enroll=[];listening=true;busy=false;setState("listen");
+  log("bot","உன் குரலை பதிவு பண்ணப்போறேன். அமைதியான இடத்துல, வேற வேற வாக்கியம் 5 தடவை சொல்லு (ஒவ்வொண்ணும் 3-5 வினாடி). முதல் வாக்கியம் சொல்லு.")};
+$("mm").onchange=e=>{handsFree=e.target.value==="hands";if(!handsFree&&listening)stopListen()};
+$("tGirl").onclick=()=>setMode("girl");
+$("tBoy").onclick=()=>setMode("boy");
+$("key").value=KEY;$("key").onchange=e=>{KEY=e.target.value.trim();LS.set("udhai_key",KEY)};
+$("model").value=MODEL;$("model").onchange=e=>{MODEL=e.target.value.trim()||"gemini-3.8-flash";LS.set("udhai_model",MODEL)};
+$("thr").value=THR;$("thrv").textContent=THR.toFixed(1);
+$("thr").oninput=e=>{THR=+e.target.value;$("thrv").textContent=THR.toFixed(1);LS.set("udhai_thr",String(THR))};
+$("lock").checked=LS.get("udhai_lock","0")==="1"&&!!VP;
+$("lock").onchange=e=>{if(e.target.checked&&!VP){e.target.checked=false;log("bot","முதல்ல '🔐 என் குரலை பதிவு செய்' அழுத்தி பதிவு பண்ணு.");return}LS.set("udhai_lock",e.target.checked?"1":"0")};
+$("vsel").onchange=e=>{voiceName=e.target.value;LS.set("udhai_voice",voiceName);say(MODES[mode].greet)};
+if("speechSynthesis" in window){fillVoices();speechSynthesis.onvoiceschanged=fillVoices}
+function sendText(){const t=$("inp").value.trim();if(!t)return;$("inp").value="";log("me",t);ask([{text:t}],t)}
+$("go").onclick=sendText;
+$("inp").addEventListener("keydown",e=>{if(e.key==="Enter")sendText()});
+let inst=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();inst=e;$("inst").hidden=false});
+$("inst").onclick=()=>{if(inst){inst.prompt();inst=null;$("inst").hidden=true}};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+log("bot","⚙ அமைப்புகள்ல Gemini key போடு, அப்புறம் 🎤 அழுத்தி பேசு. மேல ஒரு tab-ஐ தேர்வு பண்ணு: 👩 தோழி அல்லது 👦 உதவியாளர்.");
+</script>
+</body>
+</html>
